@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Ladies of the Masque</title>
+<meta name="claude:search" content="A Sunday-size 21 by 21 crossword puzzle you solve in the browser, themed on the women of the late-1970s and 1980s Los Angeles punk scene. Tap squares, type answers, check or reveal letters, and race the timer. It looks like a xeroxed punk flyer: black ink on white paper with hot-pink highlights and ransom-note title letters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Libre+Franklin:wght@400;500;600;700;800&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ea,#121212);--paper:light-dark(#ffffff,#1c1c1c);--ink:light-dark(#111,#f1eee6);--soft:light-dark(#5d5a55,#a9a59c);
+--rule:light-dark(#111,#d9d5cc);--block:light-dark(#111,#000);--pink:#ff2e88;--pinkSoft:light-dark(#ffd1e6,#5c1d3b);
+--sel:light-dark(#ffde2e,#c9a800);--word:light-dark(#ffe9ef,#3a2430);--bad:#d10f2f;--good:#1f5fd1;--line:light-dark(#d8d3c8,#333)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+header{background:var(--block);color:#f4f1ea;padding:14px 16px 12px;border-bottom:4px solid var(--pink)}
+.top{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font:400 clamp(26px,5vw,44px)/1.05 "Archivo Black",sans-serif;display:flex;flex-wrap:wrap;gap:2px 10px}
+h1 .w{display:inline-flex;gap:2px}
+h1 .l{display:inline-block;padding:0 .08em;line-height:1.1}
+.l.a{background:#f4f1ea;color:#111}.l.b{background:var(--pink);color:#111}.l.c{background:#111;color:#f4f1ea;outline:2px solid #f4f1ea;outline-offset:-2px}.l.d{color:#f4f1ea;font-family:"Special Elite",monospace}
+.by{font:15px/1.3 "Special Elite",monospace;color:#d8d3c8}
+.by b{color:var(--pink);font-weight:400}
+.bar{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{background:var(--paper);border:2px solid var(--rule);border-radius:0;padding:8px 12px;min-height:44px;font-weight:700;cursor:pointer;box-shadow:3px 3px 0 var(--rule)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--rule)}
+.btn[aria-pressed=true]{background:var(--pink);color:#111}
+.btn:focus-visible,.cell:focus-visible,.clue:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.timer{font:700 20px/1 "Libre Franklin",sans-serif;font-variant-numeric:tabular-nums;min-width:4.2em;text-align:center}
+.menu{position:relative}
+.menu .pop{position:absolute;top:calc(100% + 6px);left:0;z-index:20;background:var(--paper);border:2px solid var(--rule);box-shadow:4px 4px 0 var(--rule);display:none;min-width:150px}
+.menu.open .pop{display:block}
+.pop button{display:block;width:100%;text-align:left;background:none;border:0;padding:12px 14px;cursor:pointer;font-weight:600}
+.pop button:hover{background:var(--pinkSoft)}
+.spacer{flex:1}
+.more{display:none}.more .pop{left:auto;right:0}
+@media(max-width:600px){.wide-only{display:none}.more{display:block}.bar{gap:6px;padding:8px 12px}.btn{padding:6px 10px}h1{font-size:clamp(22px,7vw,30px)}header{padding:10px 12px 8px}main{padding:0 12px 16px}}
+main{max-width:1240px;margin:0 auto;padding:0 16px 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:960px){main{grid-template-columns:minmax(0,640px) minmax(0,1fr);align-items:start}}
+.board{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:4px}
+.cluebar{display:flex;align-items:stretch;background:var(--pinkSoft);border:2px solid var(--rule);margin-bottom:8px;min-height:56px}
+.cluebar button{background:none;border:0;width:44px;font-size:22px;cursor:pointer;flex:none}
+.cluebar .txt{flex:1;padding:8px 6px;font-weight:600;display:flex;align-items:center;gap:8px;cursor:pointer}
+.cluebar .num{font-weight:800;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));border:3px solid var(--rule);background:var(--rule);gap:1px;aspect-ratio:1;width:100%;user-select:none;touch-action:manipulation}
+.cell{position:relative;background:var(--paper);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.cell.blk{background:var(--block);cursor:default}
+.cell.word{background:var(--word)}
+.cell.sel{background:var(--sel)}
+.cell .n{position:absolute;top:0;left:1px;font-size:clamp(5px,1.35vw,9.5px);line-height:1;font-weight:600}
+.cell .ch{font-weight:700;font-size:clamp(9px,3vw,21px);line-height:1;margin-top:12%;text-transform:uppercase}
+.cell.pen .ch{color:var(--soft);font-weight:400}
+.cell.bad .ch{color:var(--bad)}
+.cell.bad::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--bad) 50%,transparent calc(50% + 1px))}
+.cell.rev .ch{color:var(--good)}
+.cell.rev::before{content:"";position:absolute;top:0;right:0;border:4px solid transparent;border-top-color:var(--good);border-right-color:var(--good)}
+.cell.ok .ch{color:var(--good)}
+.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.lists h2{font:400 22px/1.1 "Archivo Black",sans-serif;margin:0 0 6px;padding-bottom:6px;border-bottom:3px solid var(--rule)}
+.lists ol{list-style:none;margin:0;padding:0;max-height:calc(100vh - 200px);overflow:auto}
+@media(max-width:959px){.lists ol{max-height:none}}
+.clue{display:flex;gap:10px;padding:7px 8px;border-left:5px solid transparent;cursor:pointer;line-height:1.35}
+.clue b{min-width:1.8em;text-align:right;font-weight:800}
+.clue.cur{background:var(--pinkSoft);border-left-color:var(--pink)}
+.clue.other{border-left-color:var(--pink)}
+.clue.done span{color:var(--soft)}
+.notes{font:15px/1.4 "Special Elite",monospace;color:var(--soft);margin:2px 0 10px}
+.kb{display:none;position:sticky;bottom:0;z-index:15;background:var(--block);padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:5px;flex-direction:column}
+.kb.on{display:flex}
+.kb .row{display:flex;gap:5px;justify-content:center}
+.kb button{flex:1;max-width:44px;height:46px;border:0;background:#f4f1ea;color:#111;font:700 18px "Libre Franklin",sans-serif;border-radius:4px}
+.kb button.wide{max-width:72px;flex:1.6;font-size:14px;background:var(--pink)}
+.kb button:active{background:var(--pink)}
+.overlay{position:fixed;inset:0;background:rgb(0 0 0 / .55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay.on{display:flex}
+.card{background:var(--paper);color:var(--ink);border:3px solid var(--rule);box-shadow:8px 8px 0 var(--pink);max-width:420px;width:100%;padding:26px 24px;text-align:center}
+.card h3{font:400 34px/1.05 "Archivo Black",sans-serif;margin:0 0 10px}
+.card p{margin:0 0 16px}
+.stamp{display:inline-block;font:400 15px "Special Elite",monospace;border:2px solid var(--pink);color:var(--pink);padding:4px 10px;transform:rotate(-4deg);margin-bottom:12px}
+.credit{max-width:1240px;margin:0 auto;padding:6px 16px 40px;color:var(--soft);font-size:13px}
+.credit a{color:inherit}
+.cell.peer{box-shadow:inset 0 0 0 3px var(--pc,#1f5fd1)}
+.cell.peerword::before{content:"";position:absolute;inset:0;background:var(--pc,#1f5fd1);opacity:.13;pointer-events:none}
+.room{max-width:1240px;margin:0 auto;padding:0 16px 8px;display:none;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
+.room.on{display:flex}
+.room .code{font:700 15px "Special Elite",monospace;background:var(--paper);border:2px dashed var(--rule);padding:4px 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--pc);display:inline-block}
+.chip.away{opacity:.45}
+.card input{font:inherit;width:100%;padding:10px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);margin:0 0 14px}
+.card .row2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.paused .grid .ch,.paused .lists,.paused .cluebar .txt span{filter:blur(6px)}
+@media(prefers-reduced-motion:reduce){.btn:active{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1 id="title" aria-label="Ladies of the Masque"></h1>
+    <div class="by">a Sunday puzzle &middot; <b>21&times;21</b> &middot; <span id="count"></span></div>
+  </div>
+</header>
+<div class="bar" id="toolbar">
+  <button class="btn" id="pause" aria-label="Pause timer">❚❚</button>
+  <span class="timer" id="timer" aria-live="off">0:00</span>
+  <span class="spacer"></span>
+  <button class="btn" id="pencil" aria-pressed="false">Pencil</button>
+  <button class="btn wide-only" id="auto" aria-pressed="false">Auto-check</button>
+  <button class="btn" id="together" hidden>Play together</button>
+  <div class="menu more" id="mMore"><button class="btn" aria-haspopup="true">More ▾</button><div class="pop">
+    <button data-act="check" data-what="cell">Check square</button><button data-act="check" data-what="word">Check word</button><button data-act="check" data-what="all">Check puzzle</button>
+    <button data-act="reveal" data-what="cell">Reveal square</button><button data-act="reveal" data-what="word">Reveal word</button><button data-act="reveal" data-what="all">Reveal puzzle</button>
+    <button data-act="clear" data-what="wrong">Clear wrong letters</button><button data-act="clear" data-what="word">Clear word</button><button data-act="clear" data-what="all">Clear puzzle &amp; timer</button>
+    <button data-act="auto">Auto-check: <span class="autoState">off</span></button></div></div>
+  <div class="menu wide-only" id="mCheck"><button class="btn" aria-haspopup="true">Check ▾</button><div class="pop">
+    <button data-act="check" data-what="cell">Square</button><button data-act="check" data-what="word">Word</button><button data-act="check" data-what="all">Puzzle</button></div></div>
+  <div class="menu wide-only" id="mReveal"><button class="btn" aria-haspopup="true">Reveal ▾</button><div class="pop">
+    <button data-act="reveal" data-what="cell">Square</button><button data-act="reveal" data-what="word">Word</button><button data-act="reveal" data-what="all">Puzzle</button></div></div>
+  <div class="menu wide-only" id="mClear"><button class="btn" aria-haspopup="true">Clear ▾</button><div class="pop">
+    <button data-act="clear" data-what="wrong">Wrong letters</button><button data-act="clear" data-what="word">Word</button><button data-act="clear" data-what="all">Puzzle &amp; timer</button></div></div>
+</div>
+<div class="room" id="room" aria-live="polite"></div>
+<main id="main">
+  <section class="board" aria-label="Crossword grid">
+    <div class="cluebar">
+      <button id="prev" aria-label="Previous clue">‹</button>
+      <div class="txt" id="cluebar" role="button" tabindex="0" aria-label="Switch direction"><span class="num" id="cbNum"></span><span id="cbText"></span></div>
+      <button id="next" aria-label="Next clue">›</button>
+    </div>
+    <div class="grid" id="grid" role="grid"></div>
+  </section>
+  <section>
+    <p class="notes" id="notes"></p>
+    <div class="lists">
+      <div><h2>Across</h2><ol id="listA"></ol></div>
+      <div><h2>Down</h2><ol id="listD"></ol></div>
+    </div>
+  </section>
+</main>
+<div class="kb" id="kb" aria-hidden="true"></div>
+<p class="credit" id="credit"></p>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+  <div class="card"><div class="stamp" id="ovStamp"></div><h3 id="ovTitle"></h3><p id="ovText"></p><button class="btn" id="ovBtn">Keep going</button></div>
+</div>
+<script>
+const PUZZLE = /*PUZZLE*/{"id": "masque-1", "title": "Ladies of the Masque", "size": 21, "grid": ["####ACES#MOB#ATE#DIS#", "PCT#POSTPONE#FURROWS#", "ERE#PATRICIAMORRISON#", "REND#THIGH#TORN#BINS#", "JANEWIEDLIN#NESTED###", "UTILE#REE#OHO#PRYOPEN", "RUSTED#STORE#FREE#AXE", "ERN##AMI#KIRAROESSLER", "SEEN#RANDB#BRA###LEND", "#STILTS#RUB#ETS#SIRES", "###CASTRATIONSQUAD###", "CAKEY#SOW#SPA#UNLESS#", "ETAS###MIA#ESSES#RITT", "DOTTIEDANGER#PEE##LIV", "ELS#MRIS#USAIR#TOKENS", "SLURPEE#BAT#NES#DANKE", "###EASTLA#DINAHCANCER", "#RAIL#CODE#MEDAL#TERI", "#PENELOPESPHEERIS#ROE", "#GRISTLE#MOODRING#SOS", "#SON#DAD#EDT#SAGS####"], "clues": {"A": {"1": "Serves that can't be returned", "5": "Flash ___", "8": "Had dinner", "11": "Throw shade at", "14": "Standings stat: Abbr.", "17": "Push back, as a gig", "19": "Brow wrinkles", "21": "Before, to a bard", "22": "Bassist for the Bags who later played in the Gun Club and the Sisters of Mercy", "24": "Tear apart", "26": "Drumstick's neighbor", "27": "Like many a punk's T-shirt", "28": "Record-store fixtures you flip through", "29": "Go-Go's guitarist who went by Jane Drano on the early scene", "32": "Like matryoshka dolls", "34": "Useful, in a stuffy way", "35": "\"The Pioneer Woman\" Drummond", "36": "\"Well, well!\"", "38": "Force, as a stuck lid", "42": "Like an old safety pin, maybe", "44": "Shop", "46": "No-cover, as a show", "47": "Guitar, in rocker slang", "48": "Sea eagle: Var.", "49": "Friend in France", "51": "Black Flag's bassist during the band's mid-'80s run", "54": "Spotted", "56": "Usher's genre, briefly", "58": "Sports ___", "59": "Advance, as money", "60": "Circus walker's long legs", "62": "\"There's the ___\"", "64": "Little green men, for short", "66": "Fathers, as a racehorse", "67": "All-female L.A. deathrock pioneers whose rotating lineup included Alice Bag and Dinah Cancer", "71": "Like overdone foundation, unflatteringly", "74": "Plant, as seeds", "75": "Mud-bath site", "76": "Except if", "79": "Arrivals-board figs.", "80": "Soccer great Hamm", "82": "Slalom curves", "84": "Martin who directed \"Norma Rae\"", "86": "Name used by future Go-Go Belinda Carlisle during her brief stint as the Germs' drummer", "91": "Letter before Q", "92": "Actress Tyler", "93": "Old Chicago trains", "94": "Magnetic scans, briefly", "95": "Airline renamed US Airways in 1997", "97": "Old subway fare coins", "100": "7-Eleven drink that's a brain freeze waiting to happen", "102": "Swing at a pitch", "103": "Nintendo console of the '80s, for short", "105": "\"Thanks,\" in Berlin", "106": "Home turf of the Brat and Los Illegals, for short", "108": "Castration Squad singer who went on to front 45 Grave", "111": "Train track part", "113": "Morse ___", "115": "Podium prize", "116": "Actress Hatcher", "117": "Director of \"The Decline of Western Civilization,\" a 1981 portrait of the L.A. punk scene", "121": "Fish eggs", "122": "Tough bit of steak", "123": "'70s jewelry fad that changed color", "124": "Distress signal", "125": "Junior, to Senior", "126": "Pop", "127": "Summer hrs. in N.Y.", "128": "Droops"}, "D": {"1": "Phone download", "2": "Raccoon relative", "3": "Biblical queen with her own book", "4": "Enters confidently", "5": "Chewy Japanese rice treat", "6": "Japanese ogre", "7": "Wiped out", "8": "Previously, old-style", "9": "Starts getting paid to play", "10": "Slip up", "11": "Square-dance move", "12": "\"Victory is mine!\"", "13": "Tax form IDs", "14": "Lies under oath", "15": "Beasts", "16": "It's strung across a court", "18": "Pooh's timid pal", "20": "Steakhouse orders", "23": "Illness that cut short 86-Across's drumming career", "25": "Shoulder muscle, for short", "30": "Tiny", "31": "Sushi wrap", "33": "Family ___", "37": "Basil or thyme", "39": "More ashen", "40": "X singer Cervenka", "41": "Geeks", "43": "Pub game", "45": "\"Fine, however …\"", "46": "Greek houses", "50": "Sailboat poles", "52": "Big concert venues", "53": "Mini burger", "55": "Most pleasant", "57": "Attract", "61": "Put down", "63": "\"Encore!\"", "65": "Fan's squeal of delight", "66": "Mineo of \"Rebel Without a Cause\"", "68": "Plum tomatoes", "69": "\"Carmen,\" for one", "70": "Still liquid, as Jell-O", "71": "Gives up", "72": "Coral island", "73": "Breaded Japanese cutlet", "77": "Gun attachments", "78": "Real dud", "81": "Water, in Tijuana", "83": "Lawn tools for seed", "85": "Shows with seasons", "87": "Spears", "88": "\"You are,\" in Spanish", "89": "Zero-calorie soft drink", "90": "Cornerstone abbr.", "96": "Hard up", "98": "Harem room", "99": "\"Critique of Pure Reason\" author", "101": "Curb", "102": "Commanded", "104": "Islamic law", "107": "Ran easily", "109": "\"Phew, it's warm!\"", "110": "Stick (to)", "111": "\"Final Fantasy\" and others: Abbr.", "112": "Prefix with dynamic", "114": "Salinger's \"For ___ — with Love and Squalor\"", "118": "Co. abbr.", "119": "Pea holder", "120": "Fed. lawyers who argue before the Supreme Court: Abbr."}}, "notes": "Six women and one band from the Los Angeles punk scene, 1977–1985. The long answers are their names; everything else is ordinary fill.", "credit": "Constructed with Claude. Fill words checked against <a href=\"https://www.spreadthewordlist.com/\">Spread the Wordlist</a> (CC BY-NC-SA 4.0)."}/*END*/;
+</script>
+<script>
+{
+const P = PUZZLE, N = P.size, KEY = 'xw-' + P.id;
+const sol = P.grid.join('');
+const cells = [...sol].map((ch, i) => ({ i, r: Math.floor(i / N), c: i % N, sol: ch, blk: ch === '#', val: '', pen: false, bad: false, rev: false, ok: false, num: 0 }));
+const at = (r, c) => (r < 0 || c < 0 || r >= N || c >= N) ? null : cells[r * N + c];
+// numbering and entries
+const entries = { A: [], D: [] };
+let k = 0;
+for (const x of cells) {
+  if (x.blk) continue;
+  const sa = (!at(x.r, x.c - 1) || at(x.r, x.c - 1).blk) && at(x.r, x.c + 1) && !at(x.r, x.c + 1).blk;
+  const sd = (!at(x.r - 1, x.c) || at(x.r - 1, x.c).blk) && at(x.r + 1, x.c) && !at(x.r + 1, x.c).blk;
+  if (sa || sd) x.num = ++k;
+  for (const [d, ok, dr, dc] of [['A', sa, 0, 1], ['D', sd, 1, 0]]) {
+    if (!ok) continue;
+    const list = [];
+    let y = x;
+    while (y && !y.blk) { list.push(y.i); y = at(y.r + dr, y.c + dc); }
+    entries[d].push({ d, num: x.num, cells: list, clue: (P.clues[d] || {})[x.num] || '' });
+  }
+}
+const entryOf = { A: [], D: [] };
+for (const d of 'AD') for (const e of entries[d]) for (const i of e.cells) entryOf[d][i] = e;
+const order = [...entries.A, ...entries.D];
+
+// title as ransom-note letters
+const T = document.getElementById('title');
+const kinds = ['a', 'b', 'c', 'd', 'a', 'c', 'b', 'a', 'd', 'c'];
+let ki = 0;
+T.innerHTML = P.title.split(' ').map(w => '<span class="w">' + [...w].map(ch => {
+  const k2 = kinds[(ki++ * 7 + ch.charCodeAt(0)) % kinds.length];
+  const rot = (((ki * 37) % 9) - 4) * 0.9;
+  return '<span class="l ' + k2 + '" style="transform:rotate(' + rot + 'deg)">' + ch + '</span>';
+}).join('') + '</span>').join('');
+document.getElementById('notes').textContent = P.notes || '';
+document.getElementById('credit').innerHTML = P.credit || '';
+document.getElementById('count').textContent = entries.A.length + entries.D.length + ' clues';
+
+// grid
+const G = document.getElementById('grid');
+G.style.setProperty('--n', N);
+G.innerHTML = cells.map(x => x.blk ? '<div class="cell blk" aria-hidden="true"></div>' :
+  '<div class="cell" role="gridcell" data-i="' + x.i + '">' + (x.num ? '<span class="n">' + x.num + '</span>' : '') + '<span class="ch"></span></div>').join('');
+const el = cells.map(x => G.children[x.i]);
+const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+for (const d of 'AD') {
+  document.getElementById('list' + d).innerHTML = entries[d].map((e, j) =>
+    '<li class="clue" tabindex="0" data-d="' + d + '" data-j="' + j + '"><b>' + e.num + '</b><span>' + esc(e.clue) + '</span></li>').join('');
+}
+const clueEl = { A: [...document.getElementById('listA').children], D: [...document.getElementById('listD').children] };
+
+// state
+let cur = cells.find(x => !x.blk).i, dir = 'A', pencil = false, auto = false, secs = 0, running = true, done = false;
+// Two-player mode (together.js, web build only) sets these hooks.
+const hooks = { room: false, cells: null, cursor: null, clock: null, pause: null };
+const emit = list => { if (hooks.cells) hooks.cells(list); };
+function save() {
+  if (hooks.room) return;
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ v: cells.map(x => x.val).join('|'), p: cells.map(x => x.pen ? 1 : 0).join(''),
+      rv: cells.map(x => x.rev ? 1 : 0).join(''), secs, done, auto }));
+  } catch (e) {}
+}
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!s) return;
+    const v = s.v.split('|');
+    cells.forEach((x, i) => { x.val = v[i] || ''; x.pen = s.p[i] === '1'; x.rev = s.rv[i] === '1'; });
+    secs = s.secs || 0; done = !!s.done; auto = !!s.auto;
+  } catch (e) {}
+}
+load();
+
+function paintCell(x) {
+  if (x.blk) return;
+  const e = el[x.i];
+  e.querySelector('.ch').textContent = x.val;
+  e.classList.toggle('pen', x.pen);
+  const wrong = x.val && x.val !== x.sol;
+  if (auto && x.val) { x.bad = wrong; }
+  e.classList.toggle('bad', !!x.bad && wrong);
+  e.classList.toggle('rev', x.rev);
+  e.setAttribute('aria-label', (x.num ? x.num + ', ' : '') + (x.val || 'blank'));
+}
+function paintAll() { cells.forEach(paintCell); highlight(); }
+function highlight() {
+  const e = entryOf[dir][cur] || entryOf[dir === 'A' ? 'D' : 'A'][cur];
+  if (!entryOf[dir][cur]) dir = dir === 'A' ? 'D' : 'A';
+  const other = entryOf[dir === 'A' ? 'D' : 'A'][cur];
+  for (const c of document.querySelectorAll('.cell.word,.cell.sel')) c.classList.remove('word', 'sel');
+  for (const i of e.cells) el[i].classList.add('word');
+  el[cur].classList.add('sel');
+  for (const d of 'AD') clueEl[d].forEach(li => li.classList.remove('cur', 'other'));
+  const li = clueEl[dir][entries[dir].indexOf(e)];
+  li.classList.add('cur');
+  scrollIntoList(li);
+  if (other) { const lo = clueEl[other.d][entries[other.d].indexOf(other)]; lo.classList.add('other'); scrollIntoList(lo); }
+  document.getElementById('cbNum').textContent = e.num + (dir === 'A' ? 'A' : 'D');
+  document.getElementById('cbText').textContent = e.clue;
+  if (hooks.cursor) hooks.cursor(cur, dir);
+  for (const d of 'AD') entries[d].forEach((en, j) => clueEl[d][j].classList.toggle('done', en.cells.every(i => cells[i].val)));
+}
+function scrollIntoList(li) {
+  const ol = li.parentElement;
+  if (ol.scrollHeight <= ol.clientHeight) return;
+  const top = li.offsetTop - ol.offsetTop;
+  if (top < ol.scrollTop || top > ol.scrollTop + ol.clientHeight - li.offsetHeight) ol.scrollTop = top - ol.clientHeight / 3;
+}
+function select(i, d) { if (cells[i].blk) return; cur = i; if (d) dir = d; highlight(); }
+function word() { return entryOf[dir][cur]; }
+function step(delta) {
+  const e = word(); const p = e.cells.indexOf(cur) + delta;
+  if (p >= 0 && p < e.cells.length) select(e.cells[p]);
+}
+function nextEntry(delta, skipFull) {
+  let j = order.indexOf(word());
+  for (let t = 0; t < order.length; t++) {
+    j = (j + delta + order.length) % order.length;
+    const e = order[j];
+    const empty = e.cells.find(i => !cells[i].val);
+    if (!skipFull || empty !== undefined) { select(skipFull ? empty : e.cells[0], e.d); return; }
+  }
+}
+function type(ch) {
+  if (done || !running) return;
+  const x = cells[cur];
+  if (x.rev || (auto && x.val === x.sol)) { advance(); return; }
+  x.val = ch; x.pen = pencil; x.bad = false;
+  paintCell(x); emit([x.i]); advance(); check(); save();
+}
+function advance() {
+  const e = word(); const p = e.cells.indexOf(cur);
+  // next empty square in this word, else the next square, else the next unfinished entry
+  for (let q = p + 1; q < e.cells.length; q++) if (!cells[e.cells[q]].val) return select(e.cells[q]);
+  if (p + 1 < e.cells.length) return select(e.cells[p + 1]);
+  if (e.cells.every(i => cells[i].val)) nextEntry(1, true); else highlight();
+}
+function back() {
+  if (done) return;
+  const x = cells[cur];
+  if (x.val && !x.rev) { x.val = ''; x.bad = false; paintCell(x); emit([x.i]); }
+  else { step(-1); const y = cells[cur]; if (!y.rev) { y.val = ''; y.bad = false; paintCell(y); emit([y.i]); } }
+  highlight(); save();
+}
+function move(dr, dc) {
+  const want = dr ? 'D' : 'A';
+  if (dir !== want && entryOf[want][cur]) { dir = want; highlight(); return; }
+  let x = cells[cur];
+  do { x = at(x.r + dr, x.c + dc); } while (x && x.blk);
+  if (x) select(x.i);
+}
+function targets(what) {
+  if (what === 'cell') return [cur];
+  if (what === 'word') return word().cells;
+  return cells.filter(x => !x.blk).map(x => x.i);
+}
+function act(a, what) {
+  if (a === 'check') for (const i of targets(what)) { const x = cells[i]; if (x.val) x.bad = x.val !== x.sol; }
+  if (a === 'reveal') for (const i of targets(what)) { const x = cells[i]; if (x.val !== x.sol) { x.val = x.sol; x.rev = true; x.pen = false; x.bad = false; } }
+  if (a === 'clear') {
+    const list = what === 'wrong' ? targets('all').filter(i => cells[i].val && cells[i].val !== cells[i].sol) : targets(what === 'word' ? 'word' : 'all');
+    for (const i of list) { const x = cells[i]; if (!x.rev || what === 'all') { x.val = ''; x.bad = false; x.pen = false; if (what === 'all') x.rev = false; } }
+    if (what === 'all') { secs = 0; done = false; running = true; setPaused(false); if (hooks.clock) hooks.clock('reset'); }
+  }
+  emit(what === 'cell' ? [cur] : what === 'word' ? word().cells : targets('all'));
+  paintAll(); check(); save();
+}
+function check(quiet) {
+  const all = cells.filter(x => !x.blk);
+  if (all.some(x => !x.val)) return;
+  if (all.every(x => x.val === x.sol)) {
+    if (!done) { done = true; save(); }
+    show('Solved!', 'You finished in ' + fmt(secs) + (all.some(x => x.rev) ? ', with a little help.' : '. No help, all ink.'), 'ladies of the masque', 'Admire the grid');
+  } else if (!done && !quiet) {
+    show('Almost…', 'Every square is filled, but something isn’t right yet. Try Check → Puzzle.', 'so close', 'Keep going');
+  }
+}
+function show(t, msg, stamp, btn) {
+  document.getElementById('ovTitle').textContent = t;
+  document.getElementById('ovText').textContent = msg;
+  document.getElementById('ovStamp').textContent = stamp;
+  document.getElementById('ovBtn').textContent = btn;
+  document.getElementById('overlay').classList.add('on');
+  document.getElementById('ovBtn').focus();
+}
+document.getElementById('ovBtn').addEventListener('click', () => document.getElementById('overlay').classList.remove('on'));
+
+// timer
+const fmt = s => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0'); };
+const TM = document.getElementById('timer');
+function setPaused(p, remote) {
+  running = !p;
+  if (!remote && hooks.pause) hooks.pause(p);
+  document.body.classList.toggle('paused', p && !done);
+  const b = document.getElementById('pause');
+  b.textContent = p ? '▶' : '❚❚';
+  b.setAttribute('aria-label', p ? 'Resume timer' : 'Pause timer');
+}
+setInterval(() => {
+  if (hooks.room) { if (!done && hooks.clock) { secs = hooks.clock('now'); TM.textContent = fmt(secs); } return; }
+  if (running && !done && !document.hidden) { secs++; TM.textContent = fmt(secs); if (secs % 10 === 0) save(); }
+}, 1000);
+TM.textContent = fmt(secs);
+document.getElementById('pause').addEventListener('click', () => setPaused(running));
+
+// toolbar
+const pb = document.getElementById('pencil'), ab = document.getElementById('auto');
+pb.addEventListener('click', () => { pencil = !pencil; pb.setAttribute('aria-pressed', pencil); });
+ab.setAttribute('aria-pressed', auto);
+const autoTxt = () => document.querySelectorAll('.autoState').forEach(x => x.textContent = auto ? 'on' : 'off');
+autoTxt();
+ab.addEventListener('click', () => { auto = !auto; ab.setAttribute('aria-pressed', auto); autoTxt(); if (!auto) cells.forEach(x => x.bad = false); paintAll(); save(); });
+for (const m of document.querySelectorAll('.menu')) {
+  m.firstElementChild.addEventListener('click', ev => { ev.stopPropagation(); const o = m.classList.contains('open'); document.querySelectorAll('.menu').forEach(x => x.classList.remove('open')); m.classList.toggle('open', !o); });
+  m.querySelectorAll('.pop button').forEach(b => b.addEventListener('click', () => { m.classList.remove('open'); if (b.dataset.act === 'auto') ab.click(); else act(b.dataset.act, b.dataset.what); }));
+}
+document.addEventListener('click', () => document.querySelectorAll('.menu').forEach(x => x.classList.remove('open')));
+
+// grid + clue input
+G.addEventListener('pointerdown', ev => {
+  const c = ev.target.closest('.cell'); if (!c || c.classList.contains('blk')) return;
+  ev.preventDefault();
+  const i = +c.dataset.i;
+  if (i === cur) { const o = dir === 'A' ? 'D' : 'A'; if (entryOf[o][i]) dir = o; highlight(); } else select(i);
+});
+for (const d of 'AD') clueEl[d].forEach((li, j) => {
+  const go = () => { const e = entries[d][j]; select(e.cells.find(i => !cells[i].val) ?? e.cells[0], d); };
+  li.addEventListener('click', go);
+  li.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
+});
+const flip = () => { const o = dir === 'A' ? 'D' : 'A'; if (entryOf[o][cur]) { dir = o; highlight(); } };
+document.getElementById('cluebar').addEventListener('click', flip);
+document.getElementById('prev').addEventListener('click', () => nextEntry(-1, false));
+document.getElementById('next').addEventListener('click', () => nextEntry(1, false));
+document.addEventListener('keydown', ev => {
+  if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  if (document.getElementById('overlay').classList.contains('on')) { if (ev.key === 'Escape' || ev.key === 'Enter') document.getElementById('ovBtn').click(); return; }
+  const t = ev.target; if (t.closest && t.closest('.clue') && ev.key === 'Enter') return;
+  if (t.closest && t.closest('input, #xwDlg')) return;
+  const k2 = ev.key;
+  if (/^[a-zA-Z]$/.test(k2)) { ev.preventDefault(); type(k2.toUpperCase()); }
+  else if (k2 === 'Backspace' || k2 === 'Delete') { ev.preventDefault(); back(); }
+  else if (k2 === 'ArrowLeft') { ev.preventDefault(); move(0, -1); }
+  else if (k2 === 'ArrowRight') { ev.preventDefault(); move(0, 1); }
+  else if (k2 === 'ArrowUp') { ev.preventDefault(); move(-1, 0); }
+  else if (k2 === 'ArrowDown') { ev.preventDefault(); move(1, 0); }
+  else if (k2 === 'Tab' || k2 === 'Enter') { ev.preventDefault(); nextEntry(ev.shiftKey ? -1 : 1, true); }
+  else if (k2 === ' ') { ev.preventDefault(); flip(); }
+});
+
+// on-screen keyboard for touch screens
+const KB = document.getElementById('kb');
+const rows = ['QWERTYUIOP', 'ASDFGHJKL', '↔ZXCVBNM⌫'];
+KB.innerHTML = rows.map(r => '<div class="row">' + [...r].map(ch =>
+  '<button class="' + ('↔⌫'.includes(ch) ? 'wide' : '') + '" data-k="' + ch + '" aria-label="' + (ch === '⌫' ? 'Delete' : ch === '↔' ? 'Switch direction' : ch) + '">' + ch + '</button>').join('') + '</div>').join('');
+KB.addEventListener('pointerdown', ev => {
+  const b = ev.target.closest('button'); if (!b) return; ev.preventDefault();
+  const k3 = b.dataset.k;
+  if (k3 === '⌫') back(); else if (k3 === '↔') flip(); else type(k3);
+});
+const touch = matchMedia('(pointer: coarse)');
+const kbOn = () => KB.classList.toggle('on', touch.matches);
+kbOn(); touch.addEventListener('change', kbOn);
+
+paintAll();
+if (done) { document.body.classList.remove('paused'); }
+window.XW = { P, N, cells, el, entryOf, hooks, paintCell, paintAll, highlight, check, setPaused, show, fmt,
+  get cur() { return cur; }, get dir() { return dir; }, get secs() { return secs; }, set secs(v) { secs = v; },
+  get done() { return done; }, set done(v) { done = v; }, get running() { return running; } };
+}
+</script>
+<script type="module" src="js/together.js"></script>
+</body>
+</html>

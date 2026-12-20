@@ -12,7 +12,8 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f1ea,#121212);--paper:light-dark(#ffffff,#1c1c1c);--ink:light-dark(#111,#f1eee6);--soft:light-dark(#5d5a55,#a9a59c);
 --rule:light-dark(#111,#d9d5cc);--block:light-dark(#111,#000);--pink:#ff2e88;--pinkSoft:light-dark(#ffd1e6,#5c1d3b);
---sel:light-dark(#ffde2e,#c9a800);--word:light-dark(#ffe9ef,#3a2430);--bad:#d10f2f;--good:#1f5fd1;--line:light-dark(#d8d3c8,#333)}
+--sel:light-dark(#ffde2e,#ffd400);--word:light-dark(#ffe9ef,#7a3a5a);--bad:light-dark(#d10f2f,#ff6b80);--good:light-dark(#1f5fd1,#8ab8ff);
+--cell:light-dark(#ffffff,#5a5a5a);--grid:light-dark(#111,#9a968e);--line:light-dark(#d8d3c8,#333)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -47,11 +48,12 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 24px;display:grid;grid-templa
 .cluebar button{background:none;border:0;width:44px;font-size:22px;cursor:pointer;flex:none}
 .cluebar .txt{flex:1;padding:8px 6px;font-weight:600;display:flex;align-items:center;gap:8px;cursor:pointer}
 .cluebar .num{font-weight:800;white-space:nowrap}
-.grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));border:3px solid var(--rule);background:var(--rule);gap:1px;aspect-ratio:1;width:100%;user-select:none;touch-action:manipulation}
-.cell{position:relative;background:var(--paper);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));border:3px solid var(--grid);background:var(--grid);gap:1px;aspect-ratio:1;width:100%;user-select:none;touch-action:manipulation}
+.cell{position:relative;background:var(--cell);color:light-dark(#111,#fff);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
 .cell.blk{background:var(--block);cursor:default}
 .cell.word{background:var(--word)}
-.cell.sel{background:var(--sel)}
+.cell.sel{background:var(--sel);color:#111}
+.cell.sel .ch{color:#111}
 .cell .n{position:absolute;top:0;left:1px;font-size:clamp(5px,1.35vw,9.5px);line-height:1;font-weight:600}
 .cell .ch{font-weight:700;font-size:clamp(9px,3vw,21px);line-height:1;margin-top:12%;text-transform:uppercase}
 .cell.pen .ch{color:var(--soft);font-weight:400}
